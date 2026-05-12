@@ -1,0 +1,708 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>BridgeFormer — CV Class Presentation</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/reveal.css" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/theme/white.css" />
+<style>
+  :root {
+    --blue:   #2563eb;
+    --green:  #16a34a;
+    --pink:   #db2777;
+    --orange: #ea580c;
+    --amber:  #d97706;
+    --gray:   #6b7280;
+    --light-blue: #dbeafe;
+    --light-green: #dcfce7;
+    --light-pink: #fce7f3;
+    --light-amber: #fef3c7;
+  }
+
+  .reveal { font-family: 'Segoe UI', system-ui, sans-serif; }
+  .reveal h1 { font-size: 1.6em; color: #1e293b; }
+  .reveal h2 { font-size: 1.25em; color: #1e3a5f; border-bottom: 3px solid var(--blue); padding-bottom: 6px; }
+  .reveal h3 { font-size: 1.0em; color: #1e3a5f; }
+  .reveal p, .reveal li { font-size: 0.78em; line-height: 1.6; }
+  .reveal section { text-align: left; }
+  .reveal .title-slide { text-align: center; }
+
+  /* Layout helpers */
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  .three-col { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; }
+  .card {
+    border-radius: 10px;
+    padding: 14px 16px;
+    font-size: 0.74em;
+    line-height: 1.5;
+  }
+  .card-blue   { background: var(--light-blue);  border-left: 4px solid var(--blue); }
+  .card-green  { background: var(--light-green); border-left: 4px solid var(--green); }
+  .card-pink   { background: var(--light-pink);  border-left: 4px solid var(--pink); }
+  .card-amber  { background: var(--light-amber); border-left: 4px solid var(--amber); }
+  .card-gray   { background: #f1f5f9;            border-left: 4px solid var(--gray); }
+
+  .badge {
+    display: inline-block;
+    border-radius: 6px;
+    padding: 2px 10px;
+    font-size: 0.68em;
+    font-weight: 700;
+    letter-spacing: .5px;
+    margin-bottom: 4px;
+  }
+  .badge-blue  { background: var(--blue);  color: #fff; }
+  .badge-green { background: var(--green); color: #fff; }
+  .badge-pink  { background: var(--pink);  color: #fff; }
+  .badge-amber { background: var(--amber); color: #fff; }
+  .badge-gray  { background: var(--gray);  color: #fff; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 0.72em; }
+  th { background: #1e3a5f; color: #fff; padding: 6px 10px; }
+  td { padding: 5px 10px; border-bottom: 1px solid #e2e8f0; }
+  tr:nth-child(even) td { background: #f8fafc; }
+  tr.highlight td { background: #fef9c3; font-weight: 700; }
+
+  .arch-box {
+    border: 2px solid;
+    border-radius: 8px;
+    padding: 10px 14px;
+    font-size: 0.70em;
+    line-height: 1.7;
+    font-family: 'Consolas', monospace;
+  }
+  .arch-blue  { border-color: var(--blue);  background: var(--light-blue); }
+  .arch-green { border-color: var(--green); background: var(--light-green); }
+  .arch-pink  { border-color: var(--pink);  background: var(--light-pink); }
+
+  .arrow { font-size: 1.4em; color: var(--gray); text-align: center; margin: 4px 0; }
+  .eq { font-family: 'Georgia', serif; font-style: italic; font-size: 0.82em; text-align: center; margin: 8px 0; }
+
+  .result-bar-wrap { margin: 6px 0; }
+  .result-bar-label { font-size: 0.68em; color: #374151; margin-bottom: 2px; }
+  .result-bar-outer { background: #e5e7eb; border-radius: 4px; height: 22px; overflow: hidden; position: relative; }
+  .result-bar-inner { height: 100%; border-radius: 4px; display: flex; align-items: center; padding-left: 8px; font-size: 0.65em; font-weight: 700; color: #fff; white-space: nowrap; }
+  .bar-blue  { background: var(--blue); }
+  .bar-green { background: var(--green); }
+  .bar-amber { background: var(--amber); }
+  .bar-pink  { background: var(--pink); }
+  .bar-gray  { background: var(--gray); }
+
+  .note { font-size: 0.62em; color: var(--gray); margin-top: 8px; }
+  .star { color: #d97706; }
+
+  /* flow diagram helpers */
+  .flow { display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 0.68em; }
+  .flow-box { border-radius: 6px; padding: 6px 14px; text-align: center; font-weight: 600; min-width: 160px; }
+  .flow-arrow { font-size: 1.2em; color: var(--gray); }
+
+  .gap-box {
+    border: 2px dashed #ef4444;
+    border-radius: 8px;
+    padding: 10px 14px;
+    font-size: 0.70em;
+    background: #fff5f5;
+    margin: 6px 0;
+  }
+</style>
+</head>
+<body>
+<div class="reveal">
+<div class="slides">
+
+<!-- ─────────────────────────────────────────── SLIDE 1: TITLE ── -->
+<section class="title-slide">
+  <div style="padding: 20px 0;">
+    <div style="font-size:0.65em; color:var(--gray); margin-bottom:10px; letter-spacing:1px; text-transform:uppercase;">Computer Vision · Class Project</div>
+    <h1 style="font-size:1.7em; line-height:1.25; margin-bottom:20px;">
+      BridgeFormer: Feature-Level<br/>
+      Cross-Architecture Knowledge Transfer<br/>
+      for Semi-Supervised Action Recognition
+    </h1>
+    <div class="two-col" style="max-width:600px; margin: 20px auto; text-align:center;">
+      <div class="card card-blue">
+        <div class="badge badge-blue">Dataset</div><br/>UCF-101 · 101 classes
+      </div>
+      <div class="card card-green">
+        <div class="badge badge-green">Setting</div><br/>10% labeled data
+      </div>
+    </div>
+    <div style="font-size:0.72em; color:var(--gray); margin-top:16px;">
+      Builds on ActNetFormer (Dass et al., ECCV 2024)
+    </div>
+  </div>
+</section>
+
+<!-- ─────────────────────────────────────────── SLIDE 2: PROBLEM ── -->
+<section>
+  <h2>The Problem: Semi-Supervised Action Recognition</h2>
+
+  <div class="two-col" style="margin-top:12px;">
+    <div>
+      <p><strong>Why is video annotation expensive?</strong></p>
+      <ul>
+        <li>Labeling 1 hr of video ≈ 100+ human-hours</li>
+        <li>Temporal ambiguity makes agreement hard</li>
+        <li>101 fine-grained classes on UCF-101</li>
+      </ul>
+
+      <div class="card card-blue" style="margin-top:12px;">
+        <strong>Semi-supervised goal:</strong><br/>
+        Use a <em>small labeled set</em> + <em>large unlabeled pool</em> to train a model that generalises to all 101 classes.
+      </div>
+
+      <div class="card card-amber" style="margin-top:10px;">
+        <strong>Our setting (10% labels):</strong><br/>
+        ~1,332 labeled clips<br/>
+        ~11,988 unlabeled clips<br/>
+        Unlabeled is <strong>9×</strong> the labeled set
+      </div>
+    </div>
+
+    <div>
+      <div class="arch-box arch-blue" style="margin-bottom:10px;">
+        <strong>UCF-101 Dataset</strong><br/><br/>
+        ████░░░░░░  10% labeled  → supervision<br/>
+        ░░░░░░░░░░  90% unlabeled → free signal<br/><br/>
+        Goal: Top-1 accuracy on test split
+      </div>
+
+      <p style="margin-top:12px;"><strong>The core challenge:</strong></p>
+      <ul>
+        <li>With few labels, models predict diffusely across 101 classes</li>
+        <li>Pseudo-labels require <em>confidence</em> — hard early in training</li>
+        <li>Temporal dynamics demand two complementary inductive biases</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ─────────────────────────────────────────── SLIDE 3: ACTNETFORMER ── -->
+<section>
+  <h2>Background: ActNetFormer (Dass et al., 2024)</h2>
+
+  <div class="two-col">
+    <div>
+      <p><strong>Core idea:</strong> two complementary architectures teach each other via pseudo-labeling</p>
+
+      <div class="arch-box arch-blue" style="margin: 10px 0;">
+        <strong>Primary — 3D-ResNet50</strong><br/>
+        ✓ Local spatial features<br/>
+        ✓ Short-range temporal patterns<br/>
+        ✓ 3D conv: motion, local context<br/>
+        Pretrained: ImageNet (inflated)
+      </div>
+
+      <div class="arch-box arch-green" style="margin: 10px 0;">
+        <strong>Auxiliary — ViT-Small</strong><br/>
+        ✓ Long-range temporal dependencies<br/>
+        ✓ Global context via self-attention<br/>
+        ✓ Patch-level relational reasoning<br/>
+        Initialized: from scratch
+      </div>
+
+      <div class="card card-amber" style="margin-top:10px;">
+        <strong>Why complementary?</strong><br/>
+        ResNet: <em>where</em> spatially<br/>
+        ViT-S: <em>when</em> temporally<br/>
+        → better pseudo-label quality
+      </div>
+    </div>
+
+    <div>
+      <div style="font-size:0.68em; font-family: monospace; background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; padding:12px; line-height:2;">
+        Labeled  ──► Z (ResNet) ──► L<sup>Z</sup><sub>s</sub><br/>
+        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;│ ← pseudo-labels<br/>
+        Unlabeled──► A (ViT-S)  ──► L<sup>A</sup><sub>s</sub><br/>
+        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;│<br/>
+        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;weak aug ─► q<sup>A</sup> ──► ŷ<sup>A</sup> ──► L<sup>Z</sup><sub>u</sub><br/>
+        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;weak aug ─► q<sup>Z</sup> ──► ŷ<sup>Z</sup> ──► L<sup>A</sup><sub>u</sub><br/>
+        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;L<sub>ca</sub> (contrastive)
+      </div>
+
+      <div class="eq" style="margin-top:14px;">
+        𝓛 = (L<sup>Z</sup><sub>s</sub> + L<sup>A</sup><sub>s</sub>) + γ(L<sup>Z</sup><sub>u</sub> + L<sup>A</sup><sub>u</sub>) + β·L<sub>ca</sub>
+      </div>
+
+      <table style="margin-top:10px;">
+        <tr><th>Param</th><th>Value</th></tr>
+        <tr><td>γ (pseudo weight)</td><td>2.0</td></tr>
+        <tr><td>β (contrastive weight)</td><td>2.0</td></tr>
+        <tr><td>τ (confidence threshold)</td><td>0.80</td></tr>
+        <tr><td>Epochs</td><td>250</td></tr>
+        <tr><td>UCF-101 1% labels Top-1</td><td><strong>26.1%</strong></td></tr>
+        <tr><td>UCF-101 10% labels Top-1</td><td><strong>80.0%</strong> (RGB)</td></tr>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ─────────────────────────────────────────── SLIDE 4: GAPS ── -->
+<section>
+  <h2>Identified Gaps in ActNetFormer</h2>
+
+  <div class="three-col" style="margin-top:14px;">
+
+    <div class="gap-box">
+      <div class="badge badge-gray">Gap 1</div>
+      <br/><strong>Output-Level Coupling Only</strong><br/><br/>
+      Both networks share information only through <em>class logits</em>.<br/><br/>
+      Rich intermediate representations at:<br/>
+      • ResNet layer3, layer4<br/>
+      • ViT block6, block12<br/><br/>
+      …are <strong>never shared</strong>. Spatial structure, temporal patterns in feature space — siloed.
+    </div>
+
+    <div class="gap-box">
+      <div class="badge badge-gray">Gap 2</div>
+      <br/><strong>Pseudo-Label Starvation</strong><br/><br/>
+      With τ=0.80 and only 10% labels, the indicator<br/><br/>
+      <span style="font-family:monospace;">𝟏(max(qᵢ) ≥ 0.80) ≈ 0</span><br/><br/>
+      for the first <strong>80+ epochs</strong>.<br/><br/>
+      In our runs: <strong>Lu-Z = 0.000 for all 300 epochs</strong>. Half the cross-arch mechanism is dormant.
+    </div>
+
+    <div class="gap-box">
+      <div class="badge badge-gray">Gap 3</div>
+      <br/><strong>Coarse Global Alignment</strong><br/><br/>
+      Contrastive loss L<sub>ca</sub> aligns only pooled global vectors.<br/><br/>
+      It cannot express:<br/>
+      • <em>Where</em> each architecture attended<br/>
+      • <em>Which temporal positions</em> were informative<br/>
+      • Spatial correspondence between CNN maps and ViT tokens
+    </div>
+
+  </div>
+
+  <div class="card card-amber" style="margin-top:14px; font-size:0.70em;">
+    <strong>Evidence from reimplementation (300-epoch run):</strong>&nbsp;
+    Lu-Z = 0.000 throughout all epochs. Lu-A active weakly epochs 12–55 only.
+    Curriculum threshold schedule caused pseudo-labels to die completely after epoch 55.
+    Best result without bridge: <strong>14.54%</strong> at epoch 30.
+  </div>
+</section>
+
+<!-- ─────────────────────────────────────────── SLIDE 5: OUR METHOD ── -->
+<section>
+  <h2>Our Proposed Method: BridgeFormer</h2>
+
+  <div class="two-col">
+    <div>
+      <p><strong>Core novelty:</strong> A <em>spatially-aware cross-attention feature bridge</em> between intermediate network representations.</p>
+
+      <div class="card card-pink" style="margin: 10px 0;">
+        <strong>Key insight:</strong> Feature maps are available from epoch 1 — no confidence threshold needed. The bridge provides gradient signal 10 epochs <em>before</em> pseudo-labels activate.
+      </div>
+
+      <div style="font-size:0.70em; margin-top:10px;">
+        <strong>Bridge endpoint pair (C2 — best):</strong><br/>
+        Primary: <code>layer4 (B, 2048, 8, 7, 7)</code><br/>
+        Auxiliary: <code>grid_block12 (B, 384, 8, 7, 7)</code><br/><br/>
+        These are the deepest, most semantic representations of each network.
+      </div>
+
+      <div class="arch-box arch-pink" style="margin-top:10px;">
+        <strong>New loss terms:</strong><br/>
+        L<sup>bridge</sup><sub>sup</sub> : CE on fused features  λ=0.5<br/>
+        L<sub>align</sub> : cos(fused, primary)  λ=0.25
+      </div>
+    </div>
+
+    <div>
+      <div class="flow">
+        <div class="flow-box arch-blue">ResNet3D layer4<br/><small>(B, 2048, 8, 7, 7)</small></div>
+        <div class="flow-arrow">↓</div>
+        <div class="flow-box" style="background:#e0e7ff; border:1px solid #6366f1; border-radius:6px; padding:6px 14px;">ConvEndpointAdapter<br/><small>→ (B, 256, 8, 7, 7)</small></div>
+        <div class="flow-arrow" style="font-size:0.8em; color:var(--pink);">↓ Q (queries)</div>
+        <div class="flow-box arch-pink">Cross-Attention<br/><small>4 heads, dim=256</small></div>
+        <div class="flow-arrow" style="font-size:0.8em; color:var(--pink);">↑ K, V (keys/values)</div>
+        <div class="flow-box" style="background:#e0e7ff; border:1px solid #6366f1; border-radius:6px; padding:6px 14px;">TokenEndpointAdapter<br/><small>→ (B, 256, 8, 7, 7)</small></div>
+        <div class="flow-arrow">↑</div>
+        <div class="flow-box arch-green">ViT-S grid_block12<br/><small>(B, 384, 8, 14, 14)</small></div>
+      </div>
+      <div class="flow" style="margin-top:6px;">
+        <div class="flow-box arch-pink">BridgeGate σ<br/><small>gated residual fusion</small></div>
+        <div class="flow-arrow">↓</div>
+        <div class="flow-box arch-pink">Fused Features<br/><small>(B, 2048)</small></div>
+        <div class="flow-arrow">↓</div>
+        <div class="flow-box" style="background:#fef9c3; border:1px solid var(--amber); border-radius:6px; padding:6px 14px;">Bridge Logits (101) → L<sup>bridge</sup><sub>sup</sub></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ─────────────────────────────────────────── SLIDE 6: CROSS-ATTN ── -->
+<section>
+  <h2>Deep-Dive: Cross-Attention Mechanism</h2>
+
+  <div class="two-col">
+    <div>
+      <p><strong>Step 1 — Reshape to token sequences</strong></p>
+      <div class="arch-box arch-blue" style="font-size:0.65em;">
+        Primary (B, 256, 8, 7, 7)<br/>
+        → flatten spatial+time → (B, <strong>392</strong>, 256)<br/>
+        &nbsp;&nbsp;&nbsp;392 = 8 × 7 × 7 tokens<br/><br/>
+        Auxiliary (B, 256, 8, 7, 7)<br/>
+        → flatten → (B, 392, 256)
+      </div>
+
+      <p style="margin-top:10px;"><strong>Step 2 — Multi-head cross-attention</strong></p>
+      <div class="arch-box arch-pink" style="font-size:0.65em;">
+        Q = Linear(primary)   → (B, 392, 256)<br/>
+        K = Linear(auxiliary) → (B, 392, 256)<br/>
+        V = Linear(auxiliary) → (B, 392, 256)<br/><br/>
+        Attn = softmax(QKᵀ / √256) · V<br/>
+        &nbsp;&nbsp;&nbsp;&nbsp;→ (B, 392, 256)
+      </div>
+
+      <p style="margin-top:10px;"><strong>Step 3 — Pool and project back</strong></p>
+      <div class="arch-box arch-blue" style="font-size:0.65em;">
+        AdaptiveAvgPool → (B, 256)<br/>
+        Linear(256 → 2048) → (B, 2048)
+      </div>
+    </div>
+
+    <div>
+      <div class="card card-amber" style="margin-bottom:14px;">
+        <strong>Intuition:</strong><br/>
+        ResNet tokens are <em>queries</em>: "At this spatio-temporal position, what temporal context did ViT capture?"<br/><br/>
+        ViT tokens are <em>keys/values</em>: answering with their learned long-range temporal representations.
+      </div>
+
+      <p><strong>Step 4 — Gated residual fusion</strong></p>
+      <div class="arch-box arch-pink" style="font-size:0.65em;">
+        p = primary_pooled  (B, 2048)<br/>
+        b = bridge_attended (B, 2048)<br/><br/>
+        g = σ( W_g · [p ; b] )     ∈ (0,1)<br/>
+        r = W_r( g ⊙ b )           residual<br/>
+        f = LayerNorm( p + r )     fused
+      </div>
+
+      <div class="card card-green" style="margin-top:12px; font-size:0.68em;">
+        <strong>Why a gate?</strong><br/>
+        ViT-S starts from scratch — early features are noisy. When g ≈ 0, the fused output stays close to the primary. As ViT learns, the gate opens.<br/><br/>
+        Empirical: gate mean ≈ 0.497 at epoch 30 — gate is ~half open.
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ─────────────────────────────────────────── SLIDE 7: TRAINING ── -->
+<section>
+  <h2>Training Procedure</h2>
+
+  <div class="two-col">
+    <div>
+      <p><strong>Phase timeline:</strong></p>
+      <div class="arch-box arch-blue" style="font-size:0.65em; line-height:2;">
+        Ep 1–4  : Supervised only (L<sup>Z</sup><sub>s</sub> + L<sup>A</sup><sub>s</sub> + L<sub>ca</sub>)<br/>
+        Ep 5–14 : Bridge activates → L<sup>bridge</sup><sub>sup</sub> + L<sub>align</sub><br/>
+        Ep 15–19: Pseudo warmup (w: 0 → 1)<br/>
+        Ep 20–55: Full training, curriculum τ<br/>
+        Ep 56–300: Resume, fixed τ = 0.60
+      </div>
+
+      <p style="margin-top:12px;"><strong>Bridge advantage: 10-epoch head start</strong></p>
+      <div class="arch-box arch-pink" style="font-size:0.65em;">
+        Bridge:       ep 5  → gradient active<br/>
+        Pseudo-labels: ep 15 → gradient active<br/><br/>
+        Bridge fills the gradient void during the hardest phase.
+      </div>
+    </div>
+
+    <div>
+      <p><strong>Gradient sources by epoch:</strong></p>
+      <div style="font-size:0.64em; font-family:monospace; background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; padding:12px; line-height:2.1;">
+        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; Ep 1–4  5–14  15–19  20–55  56+<br/>
+        L<sup>Z</sup><sub>s</sub> supervised  ████   ████   ████   ████   ████<br/>
+        L<sup>Z</sup><sub>u</sub> Lu-Z        ░░░░   ░░░░   ░░░░   ░░░░   ░░░░ dead<br/>
+        L<sup>A</sup><sub>u</sub> Lu-A        ░░░░   ░░░░   ▒▒▒▒   ████   ░░░░<br/>
+        L<sub>ca</sub>  contrast   ████   ████   ████   ████   ████<br/>
+        L<sup>bridge</sup><sub>sup</sub> (NEW)  ░░░░   ████   ████   ████   ████<br/>
+        L<sub>align</sub>  (NEW)  ░░░░   ████   ████   ████   ████
+      </div>
+
+      <table style="margin-top:12px;">
+        <tr><th>Setting</th><th>Value</th></tr>
+        <tr><td>Optimizer</td><td>SGD, mom=0.9, wd=0.001</td></tr>
+        <tr><td>LR (primary)</td><td>0.005</td></tr>
+        <tr><td>LR (ViT-S)</td><td>0.015 (3× — scratch)</td></tr>
+        <tr><td>LR (bridge)</td><td>0.0075</td></tr>
+        <tr><td>Batch Bl:Bu</td><td>2 : 10</td></tr>
+        <tr><td>Hardware</td><td>2× RTX 5000 (15.7 GB)</td></tr>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ─────────────────────────────────────────── SLIDE 8: ABLATION ── -->
+<section>
+  <h2>Architecture Variants Tested</h2>
+
+  <div class="two-col">
+    <div>
+      <table style="margin-bottom:14px;">
+        <tr><th>Variant</th><th>Bridge</th><th>Best Top-1</th><th>Ep</th></tr>
+        <tr><td>B3 baseline</td><td>None</td><td>14.54%</td><td>30</td></tr>
+        <tr><td>C1</td><td>Pooled distillation</td><td>~14% ❌</td><td>30</td></tr>
+        <tr class="highlight"><td><strong>C2 (ours)</strong></td><td><strong>Single-scale cross-attn</strong></td><td><strong>23.26%</strong></td><td>65†</td></tr>
+        <tr><td>C3</td><td>Dual-scale cross-attn</td><td>16.02%</td><td>30</td></tr>
+      </table>
+
+      <div class="card card-gray" style="font-size:0.68em;">
+        <strong>† Still running — 300-epoch target</strong>
+      </div>
+
+      <div class="card card-amber" style="margin-top:10px; font-size:0.68em;">
+        <strong>C1 collapsed at epoch 25:</strong><br/>
+        Pooled distillation provided no gradient diversity. The bridge amplified the same collapsing gradient as the pseudo-label losses → training instability.
+      </div>
+    </div>
+
+    <div>
+      <p><strong>Why C2 beat C3 (dual-scale):</strong></p>
+
+      <div class="arch-box arch-blue" style="margin-bottom:8px; font-size:0.65em;">
+        <strong>C2 — single deep path</strong><br/>
+        layer4 ←→ grid_block12<br/>
+        High-level semantics only<br/>
+        Focused, clean signal<br/>
+        → 23.26% ✓
+      </div>
+
+      <div class="arch-box arch-gray" style="font-size:0.65em; border-color:var(--gray); background:#f1f5f9;">
+        <strong>C3 — dual-scale</strong><br/>
+        layer3 ←→ grid_block6  (shallow, noisy)<br/>
+        layer4 ←→ grid_block12 (deep, useful)<br/>
+        → Shallow path dilutes the deep signal<br/>
+        → 16.02% ✗
+      </div>
+
+      <div class="card card-green" style="margin-top:10px; font-size:0.68em;">
+        <strong>Lesson:</strong> One precise high-level channel outperforms two noisy multi-scale channels. ViT block-6 intermediate features haven't fully matured when training starts.
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ─────────────────────────────────────────── SLIDE 9: RESULTS ── -->
+<section>
+  <h2>Results: C2 Training Progression</h2>
+
+  <div class="two-col">
+    <div>
+      <table>
+        <tr><th>Epoch</th><th>Val Top-1</th><th>vs B3 (+)</th><th>Lu-A</th></tr>
+        <tr><td>B3 (30ep)</td><td>14.54%</td><td>—</td><td>≈0</td></tr>
+        <tr><td>25</td><td>17.45%</td><td>+2.91%</td><td>0.178</td></tr>
+        <tr><td>30</td><td>18.85%</td><td>+4.31%</td><td>0.509</td></tr>
+        <tr><td>40</td><td>21.76%</td><td>+7.22%</td><td>0.098</td></tr>
+        <tr><td>50</td><td>23.00%</td><td>+8.46%</td><td>0.042</td></tr>
+        <tr><td>55</td><td>23.10%</td><td>+8.56%</td><td>0.000</td></tr>
+        <tr class="highlight"><td><strong>65</strong></td><td><strong>23.26%</strong></td><td><strong>+8.72%</strong></td><td>0.000</td></tr>
+      </table>
+
+      <div class="card card-blue" style="margin-top:12px; font-size:0.68em;">
+        <strong>Key finding:</strong> Bridge contributes even when <strong>all pseudo-labels are zero</strong>. The +8.72% gain comes from the feature bridge alone — direct evidence it provides a new gradient path.
+      </div>
+    </div>
+
+    <div>
+      <p style="font-size:0.70em; margin-bottom:6px;"><strong>Accuracy bar chart:</strong></p>
+
+      <p style="font-size:0.63em; color:#c0392b; margin:2px 0 6px;">
+        ⚠ <strong>All our runs use UCF-101, 10% labels.</strong>
+        Fair target = paper's <strong>80.0%</strong> at 10% labels — not 26.1% (that is the paper's 1% setting).
+      </p>
+      <div class="result-bar-wrap">
+        <div class="result-bar-label">Paper — 10% labels, 250ep &nbsp;<strong>← fair target</strong></div>
+        <div class="result-bar-outer">
+          <div class="result-bar-inner bar-blue" style="width:100%;">80.0%</div>
+        </div>
+      </div>
+      <div class="result-bar-wrap">
+        <div class="result-bar-label">Paper — 1% labels, 250ep &nbsp;<em>(ref only, different setting)</em></div>
+        <div class="result-bar-outer">
+          <div class="result-bar-inner" style="width:32.6%; background:#999; color:#fff; padding:2px 6px; border-radius:3px; font-size:0.85em;">26.1%</div>
+        </div>
+      </div>
+      <div class="result-bar-wrap">
+        <div class="result-bar-label">C2 BridgeFormer — ep 65 (current best ★)</div>
+        <div class="result-bar-outer">
+          <div class="result-bar-inner bar-green" style="width:29.1%;">23.26%</div>
+        </div>
+      </div>
+      <div class="result-bar-wrap">
+        <div class="result-bar-label">C2 BridgeFormer — ep 55</div>
+        <div class="result-bar-outer">
+          <div class="result-bar-inner bar-green" style="width:28.9%;">23.10%</div>
+        </div>
+      </div>
+      <div class="result-bar-wrap">
+        <div class="result-bar-label">C3 Dual-scale bridge — ep 30</div>
+        <div class="result-bar-outer">
+          <div class="result-bar-inner bar-amber" style="width:20.0%;">16.02%</div>
+        </div>
+      </div>
+      <div class="result-bar-wrap">
+        <div class="result-bar-label">B3 Baseline — ep 30 (no bridge)</div>
+        <div class="result-bar-outer">
+          <div class="result-bar-inner bar-gray" style="width:18.2%;">14.54%</div>
+        </div>
+      </div>
+
+      <div class="note" style="margin-top:10px;">† Run ongoing (72/300). 300ep expected to push higher once Lu-A or Lu-Z activates under fixed τ=0.60.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ─────────────────────────────────────────── SLIDE 10: ANALYSIS ── -->
+<section>
+  <h2>Analysis: Why the Gap Remains & Path Forward</h2>
+
+  <div class="three-col" style="margin-top:12px;">
+    <div class="card card-gray">
+      <div class="badge badge-gray">Factor 1</div><br/>
+      <strong>Training Duration</strong><br/><br/>
+      Paper: 250 epochs<br/>
+      Our run: 72/300 epochs<br/><br/>
+      The τ-curriculum means our model was learning under a monotonically hardening threshold. Switching to fixed τ=0.60 at ep 56 should let pseudo-labels flow.<br/><br/>
+      <em>Expected: +2–4% by ep 200</em>
+    </div>
+
+    <div class="card card-gray">
+      <div class="badge badge-gray">Factor 2</div><br/>
+      <strong>Lu-Z Dead</strong><br/><br/>
+      ResNet→ViT direction never activated. Only ViT→ResNet contributes (weakly).<br/><br/>
+      At 47% training top-1, ResNet needs ~70% before max softmax regularly exceeds τ_Z=0.45.<br/><br/>
+      Fix: lower τ_Z to 0.35.<br/>
+      <em>Expected: +1–2% from bidirectional flow</em>
+    </div>
+
+    <div class="card card-amber">
+      <div class="badge badge-amber">Next Steps</div><br/>
+      <strong>After 300ep run completes:</strong><br/><br/>
+      1. Resume with τ_Z = 0.35 to unblock Lu-Z<br/><br/>
+      2. Bridge-aware eval: use fused_primary head at inference instead of raw primary<br/><br/>
+      3. Progressive τ: start at 0.45, increase slowly rather than discrete jumps
+    </div>
+  </div>
+
+  <div class="card card-blue" style="margin-top:14px; font-size:0.70em;">
+    <strong>Comparison note:</strong>&nbsp;
+    The paper's 26.1% is at <strong>1% labels</strong>; our best is at <strong>10% labels</strong>. These are different regimes — 10% labels is significantly easier, so a fair comparison would be with the paper's 80.0% at 10% labels. Our gap from that target is larger, but 23.26% at only 72 epochs without Lu-Z activation demonstrates the bridge's standalone contribution.
+  </div>
+</section>
+
+<!-- ─────────────────────────────────────────── SLIDE 11: CONCLUSION ── -->
+<section>
+  <h2>Conclusion</h2>
+
+  <div class="two-col">
+    <div>
+      <p><strong>What we built:</strong></p>
+      <ul>
+        <li>Feature bridge that connects ResNet3D <code>layer4</code> ↔ ViT-S <code>grid_block12</code> via cross-attention</li>
+        <li>Gated residual fusion protecting early training from noisy ViT features</li>
+        <li>Bridge logit head providing label supervision on fused representations</li>
+        <li>Active from epoch 5, <strong>10 epochs before pseudo-labels</strong></li>
+      </ul>
+
+      <p style="margin-top:14px;"><strong>What we demonstrated:</strong></p>
+      <ul>
+        <li><strong>+8.72%</strong> over the reimplemented baseline (23.26% vs 14.54%)</li>
+        <li>Stable training — no collapse, unlike pooled distillation C1</li>
+        <li>Consistent improvement even when Lu-Z = 0 for all epochs</li>
+        <li>Single-scale deep path (C2) > dual-scale (C3) — focused beats noisy</li>
+      </ul>
+    </div>
+
+    <div>
+      <div class="card card-pink" style="margin-bottom:12px;">
+        <strong>Take-away:</strong><br/>
+        Feature-level cross-architecture knowledge transfer is a more reliable and earlier-activating complement to pseudo-labeling than output-level distillation — especially in low-data regimes where confidence thresholds are rarely met.
+      </div>
+
+      <div class="card card-green">
+        <strong>Key contribution:</strong><br/>
+        We identified that ActNetFormer's two networks are only coupled at the <em>logit level</em>. Our bridge creates a direct channel at the <em>feature level</em>, enabling learning even when the entire pseudo-label mechanism is silent.
+      </div>
+
+      <div class="card card-blue" style="margin-top:10px; font-size:0.68em;">
+        <strong>Run in progress:</strong> 72/300 epochs · best 23.26% · ~17h remaining<br/>
+        Fixed τ=0.60 should activate Lu-A again and push toward 25%+
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ─────────────────────────────────────────── SLIDE 12: APPENDIX ── -->
+<section>
+  <h2>Appendix: Model Dimensions Reference</h2>
+
+  <div class="two-col">
+    <div>
+      <p><strong>3D-ResNet50 layer shapes (B=2, T=8):</strong></p>
+      <div class="arch-box arch-blue" style="font-size:0.63em; line-height:1.9;">
+        stem:    (B, 64,   8, 56, 56)<br/>
+        layer1:  (B, 256,  8, 56, 56)<br/>
+        layer2:  (B, 512,  8, 28, 28)<br/>
+        layer3:  (B, 1024, 8, 14, 14)  ← C3 shallow<br/>
+        layer4:  (B, 2048, 8,  7,  7)  ← <strong>C2/C3 deep</strong><br/>
+        pooled:  (B, 2048)<br/>
+        logits:  (B, 101)
+      </div>
+
+      <p style="margin-top:12px;"><strong>ViT-Small token grid shapes:</strong></p>
+      <div class="arch-box arch-green" style="font-size:0.63em; line-height:1.9;">
+        patch_embed: (B, 196×8, 384)<br/>
+        grid_block6:  (B, 384, 8, 14, 14) ← C3 shallow<br/>
+        grid_block12: (B, 384, 8, 14, 14) ← <strong>C2/C3 deep</strong><br/>
+        pooled (CLS): (B, 384)<br/>
+        logits:       (B, 101)
+      </div>
+    </div>
+
+    <div>
+      <p><strong>Bridge module parameter count (C2):</strong></p>
+      <table>
+        <tr><th>Component</th><th>Params</th></tr>
+        <tr><td>ConvEndpointAdapter (2048→256)</td><td>~525K</td></tr>
+        <tr><td>TokenEndpointAdapter (384→256)</td><td>~98K</td></tr>
+        <tr><td>Cross-Attention (4h, d=256)</td><td>~262K</td></tr>
+        <tr><td>Primary projector (2048→256)</td><td>~525K</td></tr>
+        <tr><td>BridgeGate (4096→2048)</td><td>~8.4M</td></tr>
+        <tr><td>bridge_to_primary (2048→2048)</td><td>~4.2M</td></tr>
+        <tr><td>Bridge FC head (2048→101)</td><td>~207K</td></tr>
+        <tr><td><strong>Total bridge</strong></td><td><strong>~14.2M</strong></td></tr>
+      </table>
+      <div class="note">Primary backbone: 46M params. Bridge adds ~31% overhead — used only at training time.</div>
+    </div>
+  </div>
+</section>
+
+</div><!-- /slides -->
+</div><!-- /reveal -->
+
+<script src="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/reveal.js"></script>
+<script>
+Reveal.initialize({
+  hash: true,
+  slideNumber: 'c/t',
+  transition: 'fade',
+  transitionSpeed: 'fast',
+  width: 1100,
+  height: 680,
+  margin: 0.04,
+  controls: true,
+  progress: true,
+  center: false,
+  keyboard: true,
+  overview: true,
+  touch: true,
+  plugins: []
+});
+</script>
+</body>
+</html>

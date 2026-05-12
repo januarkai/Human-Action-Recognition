@@ -1,0 +1,41 @@
+# ── Datasets & download cache ────────────────────────────────────────────────
+dataset/ucf101/
+sources/.cache/
+dataset/**/*.avi
+dataset/**/*.mp4
+dataset/**/*.mkv
+dataset/**/*.mov
+
+# ── Checkpoints ─────────────────────────────────────────────────────────────
+checkpoints/
+3Dresnet/*.pth
+*.pth
+*.pt
+
+# ── Outputs / logs ───────────────────────────────────────────────────────────
+output/
+log/
+wget-log
+*.log
+*.json
+!requirements*.json
+
+# ── Python ───────────────────────────────────────────────────────────────────
+__pycache__/
+*.py[cod]
+*.pyo
+.venv/
+venv/
+*.egg-info/
+dist/
+build/
+
+# ── Jupyter ───────────────────────────────────────────────────────────────────
+.ipynb_checkpoints/
+
+# ── OS / editor ───────────────────────────────────────────────────────────────
+.DS_Store
+Thumbs.db
+.vscode/
+
+bridgeformer.zip

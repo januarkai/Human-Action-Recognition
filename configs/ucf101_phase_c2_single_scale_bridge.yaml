@@ -1,0 +1,65 @@
+# Phase C2 single-scale asymmetric bridge configuration.
+#
+# This upgrades the bridge from pooled C1 distillation to the planned
+# layer4 <- final ViT grid asymmetric attention path while keeping the same
+# stabilized pseudo-label schedule.
+
+# Data
+dataset: ucf101
+data_root: dataset/ucf101
+fold: 1
+label_ratio: 0.1
+num_classes: 101
+num_frames: 8
+primary_frame_rate: 4
+aux_frame_rate: 2
+num_workers: 4
+
+# Model
+primary_dropout: 0.5
+aux_dropout: 0.0
+
+# Training
+epochs: 30
+batch_labeled: 2
+batch_unlabeled: 5
+lr: 0.01
+primary_lr_mult: 0.5
+aux_lr_mult: 1.5
+contrastive_lr_mult: 1.0
+bridge_lr_mult: 0.75
+momentum: 0.9
+weight_decay: 0.001
+
+# Loss
+threshold: 0.8
+lu_z_threshold_relax: 0.15
+lu_a_threshold_relax: 0.0
+gamma: 2.0
+pseudo_start_epoch: 15
+pseudo_warmup_epochs: 5
+beta: 2.0
+temperature: 0.07
+projector_dim: 128
+use_feature_bridge: true
+bridge_type: single_scale
+bridge_dim: 256
+bridge_heads: 4
+bridge_dropout: 0.1
+bridge_sup_weight: 0.5
+bridge_align_weight: 0.25
+bridge_start_epoch: 5
+
+# I/O
+output_dir: output/phase_c2_single_scale_bridge_30ep
+checkpoint_dir: checkpoints/phase_c2_single_scale_bridge_30ep
+resume: ""
+eval_freq: 5
+eval_num_clips: 5
+log_freq: 20
+seed: 42
+gpus: 2
+pretrained: true
+threshold_schedule: curriculum
+use_ema_teachers: true
+ema_momentum: 0.996
